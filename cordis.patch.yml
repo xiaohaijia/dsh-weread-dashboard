@@ -1,0 +1,9 @@
+- insert:
+    - id: weread-dashboard
+      name: 'dsh-weread-dashboard'
+      config:
+        cacheTtlMinutes: 10
+        readingCacheTtlMinutes: 30
+        calendarCacheTtlMinutes: 60
+        recommendCacheTtlMinutes: 30
+        aiSummary: true
