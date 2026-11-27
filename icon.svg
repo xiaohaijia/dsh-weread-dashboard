@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="微信读书可视化大屏">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="微信读书工作台">
   <rect x="1" y="1" width="62" height="62" rx="15" fill="#EFECE4"/>
   <path d="M17 19.5c5.2-1.6 10.2-1 15 1.8v23.2c-4.8-2.8-9.8-3.4-15-1.8V19.5Z" fill="#FBFAF7" stroke="#526D55" stroke-width="1.8" stroke-linejoin="round"/>
   <path d="M47 19.5c-5.2-1.6-10.2-1-15 1.8v23.2c4.8-2.8 9.8-3.4 15-1.8V19.5Z" fill="#FBFAF7" stroke="#526D55" stroke-width="1.8" stroke-linejoin="round"/>

@@ -1,8 +1,8 @@
 # dsh-weread-dashboard
 
-> 微信读书阅读大屏 · **WeRead Reading Dashboard** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+> 微信读书工作台 · **WeRead Workspace** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 
-把真实微信读书数据汇聚成一块极简、克制、可阅读的数据大屏。只保留一个侧栏入口「微信读书」，所有阅读数据、图表、阅读日历、个性化推荐、AI 总结与笔记都集中在一个页面中。
+把真实微信读书数据汇聚成一块极简、克制、可阅读的工作台。只保留一个侧栏入口「微信读书工作台」，所有阅读数据、图表、阅读日历、个性化推荐、AI 总结与笔记都集中在一个页面中。
 
 > 本项目是第三方社区插件，不是 DeepSeek 或微信读书官方项目。
 
@@ -14,8 +14,8 @@
 | --- | --- |
 | GitHub 仓库 / 包名 | `dsh-weread-dashboard` |
 | 插件行 id | `weread-dashboard` |
-| 侧栏入口 | `微信读书`（英文环境为 `WeRead`） |
-| 页面标题 | 微信读书阅读大屏 |
+| 侧栏入口 | `微信读书工作台`（英文环境为 `WeRead Workspace`） |
+| 页面标题 | 微信读书工作台 |
 | 客户端模块 id | `dsh-weread-dashboard` |
 
 `dsh-` 前缀 + 领域/功能名，kebab-case，与 `dsh-plugin-manager`、`dsh-session-title`、`dsh-tool-web` 等官方包保持一致；仓库名与包名相同，便于本地安装和后续发布。
@@ -67,7 +67,7 @@
    - 文件 `~/.weread/api-key`（第一行）；
    - Windows 用户环境变量（插件会从注册表读取，设置后重启 DSH）。
 
-4. 重启或刷新 DSH 页面，左侧出现书本图标，悬停显示「微信读书」。
+4. 重启或刷新 DSH 页面，左侧出现书本图标，悬停显示「微信读书工作台」。
 
 本项目是纯 JavaScript 插件，无需构建步骤，也没有运行时 npm 依赖。
 

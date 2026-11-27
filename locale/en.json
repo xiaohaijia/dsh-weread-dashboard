@@ -1,12 +1,11 @@
 {
   "meta": {
-    "title": "WeRead Reading Dashboard",
-    "description": "Real WeRead reading data composed into one quiet dashboard: hours, categories, hours of day, a reading calendar, personalised recommendations, notes, and a reading summary."
+    "title": "WeRead Workspace",
+    "description": "Real WeRead reading data composed into one quiet reading workspace: hours, categories, hours of day, a reading calendar, personalised recommendations, notes, and a reading summary."
   },
-  "nav": "WeRead Reading Dashboard",
-  "brand": "Read Island",
-  "studio": "WeRead Studio",
-  "title": "My Reading Desk",
+  "nav": "WeRead Workspace",
+  "brand": "WeRead Workspace",
+  "title": "WeRead Workspace",
   "subtitle": "Every reading session leaves a trace of growth.",
   "filter.all": "All",
   "filter.year": "This year",

@@ -10,10 +10,9 @@ window.__ModuleLoader__.load({
     const API = '/weread-dashboard/api'
 
     const ZH = {
-      nav: '微信读书',
-      brand: '阅岛',
-      studio: 'WeRead Studio',
-      title: '我的阅读工作台',
+      nav: '微信读书工作台',
+      brand: '微信读书工作台',
+      title: '微信读书工作台',
       subtitle: '让每一次阅读，都留下可追溯的成长。',
       'filter.all': '全部',
       'filter.year': '本年',
@@ -52,6 +51,7 @@ window.__ModuleLoader__.load({
       'hours.empty': '暂无时段数据',
       'calendar.title': '阅读日历',
       'calendar.sub': '每一天的阅读痕迹',
+      'calendar.partial': '部分月份未加载',
       'calendar.days': '阅读 {n} 天',
       'calendar.streak': '最长连续 {n} 天',
       'calendar.total': '共 {n}',
@@ -90,10 +90,9 @@ window.__ModuleLoader__.load({
     }
 
     const EN = {
-      nav: 'WeRead',
-      brand: 'Read Island',
-      studio: 'WeRead Studio',
-      title: 'My Reading Desk',
+      nav: 'WeRead Workspace',
+      brand: 'WeRead Workspace',
+      title: 'WeRead Workspace',
       subtitle: 'Every reading session leaves a trace of growth.',
       'filter.all': 'All',
       'filter.year': 'Year',
@@ -132,6 +131,7 @@ window.__ModuleLoader__.load({
       'hours.empty': 'No time-of-day data',
       'calendar.title': 'Reading calendar',
       'calendar.sub': 'A trace of every day',
+      'calendar.partial': 'Some months did not load',
       'calendar.days': '{n} reading days',
       'calendar.streak': '{n}-day streak',
       'calendar.total': '{n} total',
@@ -198,10 +198,12 @@ window.__ModuleLoader__.load({
     }
 
     function fmtHoursShort(seconds) {
-      const hours = (Number(seconds) || 0) / 3600
+      const total = Math.max(0, Number(seconds) || 0)
+      if (total <= 0) return '0 分钟'
+      const hours = total / 3600
       if (hours >= 10) return `${Math.round(hours)} 小时`
       if (hours >= 1) return `${hours.toFixed(1)} 小时`
-      return `${Math.max(1, Math.round((Number(seconds) || 0) / 60))} 分钟`
+      return `${Math.max(1, Math.round(total / 60))} 分钟`
     }
 
     function chartValue(seconds) {
@@ -372,6 +374,7 @@ window.__ModuleLoader__.load({
     function TrendChart({ trend, t }) {
       const [ref, width] = useMeasure()
       const [hover, setHover] = useState(null)
+      useEffect(() => setHover(null), [trend])
       const gradientId = useMemo(() => `wrdg${Math.random().toString(36).slice(2, 9)}`, [])
       const points = trend?.points ?? []
       const W = Math.max(320, width || 480)
@@ -538,6 +541,7 @@ window.__ModuleLoader__.load({
     function CategoryChart({ categories, booksRead, t }) {
       const [active, setActive] = useState(null)
       const items = categories?.items ?? []
+      useEffect(() => setActive(null), [categories])
       const size = 172
       const radius = 66
       const center = size / 2
@@ -874,7 +878,7 @@ window.__ModuleLoader__.load({
         { className: `wrd-card wrd-calendar${loading && current ? ' is-dim' : ''}`, 'aria-label': t('calendar.title') },
         h(CardHead, {
           title: t('calendar.title'),
-          sub: `${year} · ${t('calendar.sub')}`,
+          sub: `${year} · ${t('calendar.sub')}${current?.partial ? ` · ${t('calendar.partial')}` : ''}`,
           aside: h(
             'div',
             { className: 'wrd-years', role: 'group', 'aria-label': t('calendar.title') },
@@ -1036,7 +1040,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function RecentCard({ reading, t, loading }) {
+    function RecentCard({ reading, t, loading, error }) {
       const books = reading?.recent ?? []
       const hero = books[0]
       const rest = books.slice(1, 3)
@@ -1048,7 +1052,7 @@ window.__ModuleLoader__.load({
         loading && books.length === 0
           ? h('div', { className: 'wrd-card-skeleton' }, h('div', { className: 'wrd-skel wrd-skel-cover' }), h('div', { className: 'wrd-skel-lines' }, h('div', { className: 'wrd-skel', style: { height: 20, width: '74%' } }), h('div', { className: 'wrd-skel', style: { height: 11, width: '46%', marginTop: 10 } }), h('div', { className: 'wrd-skel', style: { height: 3, width: '100%', marginTop: 28 } })))
           : !hero
-            ? h(EmptyState, { text: t('recent.empty') })
+            ? h(EmptyState, { text: error || t('recent.empty') })
             : h(
                 React.Fragment,
                 null,
@@ -1131,7 +1135,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function NotesCard({ reading, t, loading }) {
+    function NotesCard({ reading, t, loading, error }) {
       const notes = reading?.notes ?? []
       const [index, setIndex] = useState(0)
       useEffect(() => {
@@ -1146,7 +1150,7 @@ window.__ModuleLoader__.load({
         loading && notes.length === 0
           ? h('div', { className: 'wrd-notes-skeleton' }, [0, 1, 2, 3].map((line) => h('div', { key: line, className: 'wrd-skel', style: { height: 13, width: line === 3 ? '58%' : '100%', marginTop: line === 0 ? 18 : 11 } })))
           : !note
-            ? h(EmptyState, { text: t('notes.empty') })
+            ? h(EmptyState, { text: error || t('notes.empty') })
             : h(
                 React.Fragment,
                 null,
@@ -1177,7 +1181,7 @@ window.__ModuleLoader__.load({
                 notes.length > 1
                   ? h(
                       'div',
-                      { className: 'wrd-dots', role: 'tablist', 'aria-label': t('notes.title') },
+                      { className: 'wrd-dots', role: 'group', 'aria-label': t('notes.title') },
                       notes.map((item, dotIndex) =>
                         h('button', {
                           key: item.id,
@@ -1203,7 +1207,6 @@ window.__ModuleLoader__.load({
           { className: 'wrd-brand' },
           h(BrandMark, null),
           h('span', { className: 'wrd-brand-name' }, t('brand')),
-          h('span', { className: 'wrd-studio' }, t('studio')),
         ),
         h(
           'div',
@@ -1267,7 +1270,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'wrd-topbar' },
-              h('div', { className: 'wrd-brand' }, h(BrandMark, null), h('span', { className: 'wrd-brand-name' }, t('brand')), h('span', { className: 'wrd-studio' }, t('studio'))),
+              h('div', { className: 'wrd-brand' }, h(BrandMark, null), h('span', { className: 'wrd-brand-name' }, t('brand'))),
               h('div', { className: 'wrd-skel', style: { width: 190, height: 18 } }),
             ),
             h(
@@ -1308,7 +1311,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'wrd-topbar' },
-              h('div', { className: 'wrd-brand' }, h(BrandMark, null), h('span', { className: 'wrd-brand-name' }, t('brand')), h('span', { className: 'wrd-studio' }, t('studio'))),
+              h('div', { className: 'wrd-brand' }, h(BrandMark, null), h('span', { className: 'wrd-brand-name' }, t('brand'))),
               h('span', { className: 'wrd-conn' }, h('span', { className: 'wrd-dot off' }), t('connection.off')),
             ),
             h(
@@ -1334,6 +1337,7 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('')
       const [notice, setNotice] = useState('')
       const [readingLoading, setReadingLoading] = useState(true)
+      const [readingError, setReadingError] = useState('')
       const [readingKey, setReadingKey] = useState(0)
       const [ai, setAi] = useState(null)
       const currentYear = useMemo(() => new Date().getFullYear(), [])
@@ -1349,6 +1353,11 @@ window.__ModuleLoader__.load({
       const recommendSeq = useRef(0)
       const noticeTimer = useRef(null)
       const mounted = useRef(true)
+      const rangeRef = useRef(range)
+
+      useEffect(() => {
+        rangeRef.current = range
+      }, [range])
 
       useEffect(() => {
         mounted.current = true
@@ -1470,10 +1479,12 @@ window.__ModuleLoader__.load({
           .then((data) => {
             if (!alive) return
             setReading(data)
+            setReadingError('')
             setReadingLoading(false)
           })
-          .catch(() => {
+          .catch((reason) => {
             if (!alive || controller.signal.aborted) return
+            setReadingError(reason?.message ? String(reason.message) : '')
             setReadingLoading(false)
           })
         return () => {
@@ -1512,10 +1523,11 @@ window.__ModuleLoader__.load({
               return
             }
             if (json && (json.status === 'failed' || json.status === 'disabled' || json.status === 'empty')) return
+            if (json && json.ok === false) return
           } catch {
             // The local summary remains available when the model cannot be reached.
           }
-          if (!cancelled && attempts < 12) timer = setTimeout(poll, 3000)
+          if (!cancelled && attempts < 25) timer = setTimeout(poll, 3000)
         }
 
         timer = setTimeout(poll, 900)
@@ -1537,12 +1549,16 @@ window.__ModuleLoader__.load({
           })
           const json = await response.json().catch(() => null)
           if (!response.ok) throw new Error(json?.error || `同步失败（${response.status}）`)
-          if (json?.dashboard) setDashboard(json.dashboard)
-          if (json?.reading) setReading(json.reading)
+          if (json?.dashboard && json.dashboard.range === rangeRef.current) setDashboard(json.dashboard)
+          if (json?.reading) {
+            setReading(json.reading)
+            setReadingError('')
+          }
           if (!json?.reading) setReadingKey((key) => key + 1)
           if (!json?.ok) {
             setError(json?.error ? String(json.error) : t('error.title'))
           } else {
+            setError(json?.error ? String(json.error) : '')
             flashNotice(t('sync.done'))
             loadCalendar(calendarYear, true)
             loadRecommend(true)
@@ -1562,8 +1578,10 @@ window.__ModuleLoader__.load({
         loadRecommend(true)
         loadDashboard(range, undefined)
           .then((data) => {
-            setDashboard(data)
-            setError(data?.error ? String(data.error) : '')
+            if (data?.range === rangeRef.current) {
+              setDashboard(data)
+              setError(data?.error ? String(data.error) : '')
+            }
             setLoading(false)
           })
           .catch((reason) => {
@@ -1579,6 +1597,7 @@ window.__ModuleLoader__.load({
       const parts = durationParts(stats.totalSeconds)
       const noteBooks = reading?.notebookBooks || 0
       const cached = Boolean(dashboard.stale)
+      const dataRange = dashboard.range || range
 
       return h(
         'div',
@@ -1619,7 +1638,7 @@ window.__ModuleLoader__.load({
               { className: `wrd-kpis${switching ? ' is-dim' : ''}` },
               h(Kpi, {
                 icon: 'clock',
-                label: range === 'all' ? t('kpi.time') : t('kpi.timeRange'),
+                label: dataRange === 'all' ? t('kpi.time') : t('kpi.timeRange'),
                 value: h(React.Fragment, null, fmtInt(parts.hours), h('span', { className: 'wrd-unit' }, 'h'), String(parts.minutes).padStart(2, '0'), h('span', { className: 'wrd-unit' }, 'm')),
                 sub: stats.readDays > 0 ? t('kpi.avg', { n: Math.round(stats.avgSecondsPerDay / 60) }) : '',
               }),
@@ -1628,7 +1647,7 @@ window.__ModuleLoader__.load({
                 label: t('kpi.days'),
                 value: fmtInt(stats.readDays),
                 unit: '天',
-                sub: stats.readDays > 0 ? (range === 'all' ? t('kpi.years', { n: (stats.readDays / 365).toFixed(1) }) : '') : '',
+                sub: stats.readDays > 0 ? (dataRange === 'all' ? t('kpi.years', { n: (stats.readDays / 365).toFixed(1) }) : '') : '',
               }),
               h(Kpi, {
                 icon: 'book',
@@ -1642,7 +1661,7 @@ window.__ModuleLoader__.load({
                 label: t('kpi.notes'),
                 value: fmtInt(stats.notes),
                 unit: '条',
-                sub: range === 'all' && noteBooks > 0 ? t('kpi.fromBooks', { n: noteBooks }) : t('kpi.notesSub'),
+                sub: dataRange === 'all' && noteBooks > 0 ? t('kpi.fromBooks', { n: noteBooks }) : t('kpi.notesSub'),
               }),
             ),
             h(
@@ -1701,8 +1720,8 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'wrd-grid wrd-grid-low' },
               h(SummaryCard, { summary: dashboard.summary, t, ai }),
-              h(RecentCard, { reading, t, loading: readingLoading }),
-              h(NotesCard, { reading, t, loading: readingLoading }),
+              h(RecentCard, { reading, t, loading: readingLoading, error: readingError }),
+              h(NotesCard, { reading, t, loading: readingLoading, error: readingError }),
             ),
             h('div', { className: 'wrd-footer' }, t('footer.note')),
           ),
@@ -1747,7 +1766,6 @@ window.__ModuleLoader__.load({
 .wrd-brand{display:flex;align-items:center;gap:11px;min-width:0}
 .wrd-logo{color:var(--wrd-green);flex:0 0 auto;display:block}
 .wrd-brand-name{font-family:var(--wrd-serif);font-size:20px;font-weight:600;letter-spacing:.08em;color:var(--wrd-ink)}
-.wrd-studio{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--wrd-muted);margin-left:1px;white-space:nowrap;transform:translateY(1px)}
 .wrd-top-actions{display:flex;align-items:center;gap:15px;font-size:11.5px;color:var(--wrd-muted);white-space:nowrap}
 .wrd-conn{display:inline-flex;align-items:center;gap:7px;color:var(--wrd-ink-soft);letter-spacing:.02em}
 .wrd-dot{width:6px;height:6px;border-radius:50%;background:var(--wrd-green);box-shadow:0 0 0 3px rgba(82,109,85,.09);flex:0 0 auto}
